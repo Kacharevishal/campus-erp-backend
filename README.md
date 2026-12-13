@@ -25,4 +25,4 @@ The first start creates a Super Admin when the users table is empty:
 - Email: `admin@campus.local`
 - Password: `ChangeMeLocal1`
 
-Set `CAMPUS_ADMIN_PASSWORD` and `CAMPUS_JWT_SECRET` before using this outside your machine. The database password default is `campus` on port 5433.
+Set `CAMPUS_ADMIN_PASSWORD` and `CAMPUS_JWT_SECRET` before using this outside your machine. The database password default is `campus` on port 5432, which is the local PostgreSQL install. Docker Compose still publishes PostgreSQL on port 5433.

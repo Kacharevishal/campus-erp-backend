@@ -2,7 +2,7 @@ spring:
   application:
     name: campus-erp-backend
   datasource:
-    url: jdbc:postgresql://localhost:5433/campus_erp
+    url: jdbc:postgresql://localhost:5432/campus_erp
     username: campus
     password: ${CAMPUS_DB_PASSWORD:campus}
     driver-class-name: org.postgresql.Driver
