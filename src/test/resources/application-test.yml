@@ -1,0 +1,8 @@
+campus:
+  jwt:
+    secret: campus-erp-test-secret-key-32-chars
+    hours: 1
+  admin:
+    email: admin@campus.local
+    password: ChangeMeLocal1
+  cors-origins: http://localhost:5174
