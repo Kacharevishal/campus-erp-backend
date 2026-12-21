@@ -169,6 +169,9 @@ public class FinanceService {
         FeePlanItem item = items.findById(request.feePlanItemId())
                 .filter(candidate -> candidate.getFeePlan().getAcademicYear().getSchool().getId().equals(school.getId()))
                 .orElseThrow(() -> ApiException.notFound("Fee plan item not found"));
+        if (request.amount().compareTo(item.getAmount()) > 0) {
+            throw ApiException.badRequest("Concession cannot exceed the fee plan item amount");
+        }
         Concession concession = new Concession();
         concession.setStudent(student);
         concession.setFeePlanItem(item);
@@ -243,6 +246,10 @@ public class FinanceService {
         }
         Invoice invoice = invoices.findById(invoiceId).orElseThrow(() -> ApiException.notFound("Invoice not found"));
         admissionService.requireOwnChild(invoice.getStudent().getId());
+        BigDecimal due = outstanding(invoice);
+        if (request.amount().compareTo(due) > 0) {
+            throw ApiException.badRequest("Payment cannot exceed the outstanding amount");
+        }
         PaymentAttempt attempt = new PaymentAttempt();
         attempt.setInvoice(invoice);
         attempt.setAmount(request.amount());
@@ -275,6 +282,13 @@ public class FinanceService {
         Receipt receipt = receipts.findById(receiptId)
                 .filter(item -> item.getInvoice().getStudent().getSchool().getId().equals(school.getId()))
                 .orElseThrow(() -> ApiException.notFound("Receipt not found"));
+        BigDecimal alreadyRefunded = refunds.findByReceiptId(receipt.getId()).stream()
+                .map(Refund::getAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal refundable = receipt.getAmount().subtract(alreadyRefunded);
+        if (request.amount().compareTo(refundable) > 0) {
+            throw ApiException.badRequest("Refund cannot exceed the remaining receipt balance");
+        }
         BigDecimal limit = school.getRefundApprovalLimit() == null ? BigDecimal.ZERO : school.getRefundApprovalLimit();
         if (request.amount().compareTo(limit) >= 0 && !access.hasRole("PRINCIPAL")) {
             throw ApiException.badRequest("The principal must approve this refund");
@@ -349,6 +363,10 @@ public class FinanceService {
         }
         if (amount.signum() <= 0) {
             throw ApiException.badRequest("Amount must be greater than zero");
+        }
+        BigDecimal due = outstanding(invoice);
+        if (amount.compareTo(due) > 0) {
+            throw ApiException.badRequest("Receipt cannot exceed the outstanding amount");
         }
         Receipt receipt = new Receipt();
         receipt.setInvoice(invoice);

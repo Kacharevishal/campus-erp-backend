@@ -17,7 +17,9 @@ interface NoticeFileRepository extends JpaRepository<NoticeFile, Long> {
 }
 
 interface NotificationDeliveryRepository extends JpaRepository<NotificationDelivery, Long> {
-    List<NotificationDelivery> findByUserIdAndStatus(Long userId, String status);
+    List<NotificationDelivery> findByUser_IdAndStatus(Long userId, String status);
+
+    List<NotificationDelivery> findByUser_IdOrderByIdDesc(Long userId);
 }
 
 interface SchoolMenuRepository extends JpaRepository<SchoolMenuItem, Long> {

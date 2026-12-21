@@ -37,7 +37,10 @@ campus:
   cors-origins: http://localhost:5174
   files:
     directory: ${CAMPUS_FILES_DIR:./data/files}
+    max-bytes: ${CAMPUS_FILES_MAX_BYTES:10485760}
   gateway:
     secret: ${CAMPUS_GATEWAY_SECRET:campus-erp-local-gateway-secret}
+  require-secure-secrets: ${CAMPUS_REQUIRE_SECURE_SECRETS:false}
   mail:
     enabled: false
+

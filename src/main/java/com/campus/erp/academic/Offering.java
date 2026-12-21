@@ -38,6 +38,10 @@ public class Offering {
     @JoinColumn(name = "teacher_employee_id", nullable = false)
     private Employee teacher;
 
+    @ManyToOne
+    @JoinColumn(name = "semester_id")
+    private Semester semester;
+
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
 
@@ -65,4 +69,6 @@ public class Offering {
     public void setSection(Section section) { this.section = section; }
     public Employee getTeacher() { return teacher; }
     public void setTeacher(Employee teacher) { this.teacher = teacher; }
+    public Semester getSemester() { return semester; }
+    public void setSemester(Semester semester) { this.semester = semester; }
 }

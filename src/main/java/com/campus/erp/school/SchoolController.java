@@ -5,6 +5,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -36,5 +37,11 @@ public class SchoolController {
     @GetMapping("/{id}")
     public SchoolResponse get(@PathVariable Long id) {
         return schoolService.get(id);
+    }
+
+    @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('schools.manage')")
+    public SchoolResponse update(@PathVariable Long id, @Valid @RequestBody UpdateSchoolRequest request) {
+        return schoolService.update(id, request);
     }
 }

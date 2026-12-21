@@ -36,6 +36,10 @@ public class Assessment {
     @Column(nullable = false)
     private String status;
 
+    @ManyToOne
+    @JoinColumn(name = "exam_schedule_id")
+    private ExamSchedule examSchedule;
+
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
 
@@ -63,4 +67,6 @@ public class Assessment {
     public void setMaxMarks(BigDecimal maxMarks) { this.maxMarks = maxMarks; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public ExamSchedule getExamSchedule() { return examSchedule; }
+    public void setExamSchedule(ExamSchedule examSchedule) { this.examSchedule = examSchedule; }
 }

@@ -7,6 +7,8 @@ import java.util.List;
 
 public interface UserRoleRepository extends JpaRepository<UserRole, Long> {
 
+    List<UserRole> findByUser_Id(Long userId);
+
     @Query("""
             select distinct r.code
             from UserRole ur

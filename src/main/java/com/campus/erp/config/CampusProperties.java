@@ -11,6 +11,7 @@ public class CampusProperties {
     private final Gateway gateway = new Gateway();
     private final Mail mail = new Mail();
     private String corsOrigins = "http://localhost:5174";
+    private boolean requireSecureSecrets;
 
     public Jwt getJwt() {
         return jwt;
@@ -38,6 +39,14 @@ public class CampusProperties {
 
     public void setCorsOrigins(String corsOrigins) {
         this.corsOrigins = corsOrigins;
+    }
+
+    public boolean isRequireSecureSecrets() {
+        return requireSecureSecrets;
+    }
+
+    public void setRequireSecureSecrets(boolean requireSecureSecrets) {
+        this.requireSecureSecrets = requireSecureSecrets;
     }
 
     public static class Jwt {
@@ -102,6 +111,13 @@ public class CampusProperties {
 
     public static class Files {
         private String directory = "./data/files";
+        private long maxBytes = 10 * 1024 * 1024L;
+        private String allowedExtensions = "pdf,png,jpg,jpeg,gif,webp,doc,docx,xls,xlsx,csv,txt";
+        private String allowedContentTypes =
+                "application/pdf,image/png,image/jpeg,image/gif,image/webp,"
+                        + "application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,"
+                        + "application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,"
+                        + "text/csv,text/plain,application/csv";
 
         public String getDirectory() {
             return directory;
@@ -110,10 +126,36 @@ public class CampusProperties {
         public void setDirectory(String directory) {
             this.directory = directory;
         }
+
+        public long getMaxBytes() {
+            return maxBytes;
+        }
+
+        public void setMaxBytes(long maxBytes) {
+            this.maxBytes = maxBytes;
+        }
+
+        public String getAllowedExtensions() {
+            return allowedExtensions;
+        }
+
+        public void setAllowedExtensions(String allowedExtensions) {
+            this.allowedExtensions = allowedExtensions;
+        }
+
+        public String getAllowedContentTypes() {
+            return allowedContentTypes;
+        }
+
+        public void setAllowedContentTypes(String allowedContentTypes) {
+            this.allowedContentTypes = allowedContentTypes;
+        }
     }
 
     public static class Gateway {
-        private String secret = "campus-erp-local-gateway-secret";
+        public static final String DEFAULT_SECRET = "campus-erp-local-gateway-secret";
+
+        private String secret = DEFAULT_SECRET;
 
         public String getSecret() {
             return secret;

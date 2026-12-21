@@ -1,5 +1,7 @@
 package com.campus.erp.teaching;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -17,7 +19,12 @@ public final class TeachingDtos {
     public record MarkLine(@NotNull Long studentId, @NotBlank String status) {
     }
 
-    public record TakeAttendanceRequest(@NotNull Long offeringId, @NotNull LocalDate sessionDate, @NotNull Integer period, @NotNull List<MarkLine> marks) {
+    public record TakeAttendanceRequest(
+            @NotNull Long offeringId,
+            @NotNull LocalDate sessionDate,
+            @NotNull Integer period,
+            @NotNull @Valid List<MarkLine> marks
+    ) {
     }
 
     public record DayCell(LocalDate date, String status) {
@@ -35,13 +42,18 @@ public final class TeachingDtos {
     public record MaterialResponse(Long id, Long offeringId, String title) {
     }
 
-    public record AssessmentRequest(@NotNull Long offeringId, @NotBlank String name, @NotNull BigDecimal maxMarks) {
+    public record AssessmentRequest(
+            @NotNull Long offeringId,
+            @NotBlank String name,
+            @NotNull @DecimalMin(value = "0.01", message = "Maximum marks must be greater than zero") BigDecimal maxMarks,
+            Long examScheduleId
+    ) {
     }
 
-    public record ScoreLine(@NotNull Long studentId, @NotNull BigDecimal marks) {
+    public record ScoreLine(@NotNull Long studentId, @NotNull @DecimalMin("0.00") BigDecimal marks) {
     }
 
-    public record ScoresRequest(@NotNull List<ScoreLine> scores) {
+    public record ScoresRequest(@NotNull @Valid List<ScoreLine> scores) {
     }
 
     public record AssessmentResponse(Long id, String name, BigDecimal maxMarks, String status) {

@@ -6,3 +6,8 @@ campus:
     email: admin@campus.local
     password: ChangeMeLocal1
   cors-origins: http://localhost:5174
+  gateway:
+    secret: campus-erp-test-gateway-secret
+  files:
+    directory: ./data/test-files
+    max-bytes: 1048576

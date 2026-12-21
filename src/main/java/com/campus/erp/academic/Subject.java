@@ -32,6 +32,10 @@ public class Subject {
 
     private BigDecimal credits;
 
+    @ManyToOne(fetch = jakarta.persistence.FetchType.LAZY)
+    @JoinColumn(name = "department_id")
+    private Department department;
+
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
 
@@ -55,4 +59,8 @@ public class Subject {
     public void setSchool(School school) { this.school = school; }
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
+    public BigDecimal getCredits() { return credits; }
+    public void setCredits(BigDecimal credits) { this.credits = credits; }
+    public Department getDepartment() { return department; }
+    public void setDepartment(Department department) { this.department = department; }
 }

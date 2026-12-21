@@ -15,6 +15,15 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
 
     java.util.Optional<Employee> findByUserId(Long userId);
 
+    long countByReportsToId(Long reportsToId);
+
+    List<Employee> findBySchoolIdAndEngagementAndStatusOrderByNameAsc(
+            Long schoolId,
+            String engagement,
+            com.campus.erp.identity.RecordStatus status);
+
+    java.util.Optional<Employee> findByIdAndSchool_Id(Long id, Long schoolId);
+
     @Query("""
             select e from Employee e
             join e.user u

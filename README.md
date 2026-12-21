@@ -1,6 +1,6 @@
 # Campus ERP backend
 
-Spring Boot API for Campus ERP. This folder has the Phase 1 school day: sign-in, schools, staff, academic structure, admission, attendance, homework, marks, fees, notices, messages, and principal reports. Library, transport, and payroll are not in this folder yet. Restart the API so Flyway can apply `V5__phase1_school`.
+Spring Boot API for Campus ERP. Phases 1–3 are complete. Phase 4 Module A (payroll / salary slips) is included; restart the API so Flyway can apply through `V9__phase4`.
 
 Sign-in is `POST /api/v1/auth/login` with an email or a phone, plus a password. The access token carries the user id only. Each request reloads that user's roles. The school id is read from the user row, so a school user who asks for another school gets 404.
 

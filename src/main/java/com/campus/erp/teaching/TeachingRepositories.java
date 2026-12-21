@@ -50,6 +50,10 @@ interface MaterialRepository extends JpaRepository<Material, Long> {
     List<Material> findForSection(Long sectionId, Long yearId);
 }
 
+interface ExamScheduleRepository extends JpaRepository<ExamSchedule, Long> {
+    List<ExamSchedule> findByAcademicYearIdOrderByStartDateAsc(Long academicYearId);
+}
+
 interface AssessmentRepository extends JpaRepository<Assessment, Long> {
     List<Assessment> findByOfferingIdOrderByNameAsc(Long offeringId);
 }

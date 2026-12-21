@@ -84,6 +84,7 @@ class NotificationDelivery {
     @ManyToOne(optional = false) @JoinColumn(name = "user_id") private UserAccount user;
     @Column(nullable = false) private String channel;
     @Column(nullable = false) private String status;
+    public Long getId() { return id; }
     public void setNotice(Notice notice) { this.notice = notice; }
     public void setUser(UserAccount user) { this.user = user; }
     public void setChannel(String channel) { this.channel = channel; }

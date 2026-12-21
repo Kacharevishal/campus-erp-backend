@@ -6,6 +6,7 @@ import com.campus.erp.comms.CommsDtos.MessageRequest;
 import com.campus.erp.comms.CommsDtos.MessageResponse;
 import com.campus.erp.comms.CommsDtos.NoticeRequest;
 import com.campus.erp.comms.CommsDtos.NoticeResponse;
+import com.campus.erp.comms.CommsDtos.NotificationResponse;
 import com.campus.erp.comms.CommsDtos.ReplyRequest;
 import jakarta.validation.Valid;
 import org.springframework.core.io.Resource;
@@ -91,6 +92,26 @@ public class CommsController {
     @PreAuthorize("hasAuthority('messages.send')")
     public ResponseEntity<Void> trash(@PathVariable Long id) {
         commsService.trash(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/me/notifications")
+    @PreAuthorize("isAuthenticated()")
+    public List<NotificationResponse> myNotifications() {
+        return commsService.myNotifications();
+    }
+
+    @PostMapping("/me/notifications/{id}/read")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<Void> markNotificationRead(@PathVariable Long id) {
+        commsService.markNotificationRead(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/me/notifications/read-all")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<Void> markAllNotificationsRead() {
+        commsService.markAllNotificationsRead();
         return ResponseEntity.noContent().build();
     }
 }

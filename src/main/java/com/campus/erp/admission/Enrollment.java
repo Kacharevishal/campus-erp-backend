@@ -38,6 +38,10 @@ public class Enrollment {
     @Column(nullable = false)
     private String status;
 
+    @ManyToOne
+    @JoinColumn(name = "semester_id")
+    private com.campus.erp.academic.Semester semester;
+
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
 
@@ -65,4 +69,6 @@ public class Enrollment {
     public void setAcademicYear(AcademicYear academicYear) { this.academicYear = academicYear; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public com.campus.erp.academic.Semester getSemester() { return semester; }
+    public void setSemester(com.campus.erp.academic.Semester semester) { this.semester = semester; }
 }

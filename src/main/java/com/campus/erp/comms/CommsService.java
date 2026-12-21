@@ -12,6 +12,7 @@ import com.campus.erp.comms.CommsDtos.MessageRequest;
 import com.campus.erp.comms.CommsDtos.MessageResponse;
 import com.campus.erp.comms.CommsDtos.NoticeRequest;
 import com.campus.erp.comms.CommsDtos.NoticeResponse;
+import com.campus.erp.comms.CommsDtos.NotificationResponse;
 import com.campus.erp.common.ApiException;
 import com.campus.erp.files.FileStore;
 import com.campus.erp.identity.Role;
@@ -284,6 +285,45 @@ public class CommsService {
         message.setFolder("TRASH");
     }
 
+    @Transactional(readOnly = true)
+    public List<NotificationResponse> myNotifications() {
+        Long userId = access.actor().getId();
+        return deliveries.findByUser_IdOrderByIdDesc(userId).stream()
+                .limit(30)
+                .map(this::notificationResponse)
+                .toList();
+    }
+
+    @Transactional
+    public void markNotificationRead(Long deliveryId) {
+        Long userId = access.actor().getId();
+        NotificationDelivery delivery = deliveries.findById(deliveryId)
+                .filter(item -> item.getUser().getId().equals(userId))
+                .orElseThrow(() -> ApiException.notFound("Notification not found"));
+        delivery.setStatus("READ");
+        deliveries.save(delivery);
+    }
+
+    @Transactional
+    public void markAllNotificationsRead() {
+        Long userId = access.actor().getId();
+        for (NotificationDelivery delivery : deliveries.findByUser_IdAndStatus(userId, "UNREAD")) {
+            delivery.setStatus("READ");
+            deliveries.save(delivery);
+        }
+    }
+
+    private NotificationResponse notificationResponse(NotificationDelivery delivery) {
+        Notice notice = delivery.getNotice();
+        return new NotificationResponse(
+                delivery.getId(),
+                notice.getId(),
+                notice.getTitle(),
+                notice.getBody(),
+                delivery.getStatus(),
+                notice.getCreatedAt());
+    }
+
     private boolean visibleToChild(Notice notice, Enrollment enrollment, Set<Long> household) {
         if (!notice.getSchool().getId().equals(enrollment.getStudent().getSchool().getId())) {
             return false;
@@ -389,6 +429,21 @@ public class CommsService {
                 .getResultStream()
                 .findFirst()
                 .orElseThrow(() -> ApiException.badRequest("The student has no active enrollment"));
+    }
+
+    @Transactional
+    public void notifyLinkedParents(Student student, String subject, String body) {
+        UserAccount sender = users.findById(access.actor().getId()).orElseThrow(() -> ApiException.notFound("User not found"));
+        List<UserAccount> parents = entityManager.createQuery("""
+                        select sp.parent.user from StudentParent sp
+                        where sp.student.id = :studentId and sp.parent.user is not null
+                        """, UserAccount.class)
+                .setParameter("studentId", student.getId())
+                .getResultList();
+        OffsetDateTime now = OffsetDateTime.now();
+        for (UserAccount parent : parents) {
+            mailbox.save(copy(student, parent, sender, "INBOX", subject, body, now));
+        }
     }
 
     private MailboxMessage copy(Student student, UserAccount owner, UserAccount sender, String folder, String subject, String body, OffsetDateTime sentAt) {

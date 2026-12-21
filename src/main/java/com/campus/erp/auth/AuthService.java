@@ -5,6 +5,8 @@ import com.campus.erp.config.CampusProperties;
 import com.campus.erp.identity.RecordStatus;
 import com.campus.erp.identity.UserAccount;
 import com.campus.erp.identity.UserAccountRepository;
+import com.campus.erp.people.Employee;
+import com.campus.erp.people.EmployeeRepository;
 import com.campus.erp.security.AppUserDetails;
 import com.campus.erp.security.AppUserDetailsService;
 import com.campus.erp.security.JwtService;
@@ -29,6 +31,7 @@ public class AuthService {
     private static final Logger log = LoggerFactory.getLogger(AuthService.class);
 
     private final UserAccountRepository users;
+    private final EmployeeRepository employees;
     private final AppUserDetailsService userDetailsService;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
@@ -38,6 +41,7 @@ public class AuthService {
 
     public AuthService(
             UserAccountRepository users,
+            EmployeeRepository employees,
             AppUserDetailsService userDetailsService,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
@@ -45,6 +49,7 @@ public class AuthService {
             PasswordResetCodeRepository resetCodes,
             CampusProperties properties) {
         this.users = users;
+        this.employees = employees;
         this.userDetailsService = userDetailsService;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
@@ -172,6 +177,10 @@ public class AuthService {
                     .map(account -> account.getSchool() == null ? null : account.getSchool().getName())
                     .orElse(null);
         }
+        Employee linked = employees.findByUserId(user.getId()).orElse(null);
+        Long linkedEmployeeId = linked == null ? null : linked.getId();
+        String employeeName = linked == null ? null : linked.getName();
+        long directReports = linkedEmployeeId == null ? 0L : employees.countByReportsToId(linkedEmployeeId);
         return new AuthResponse.UserInfo(
                 user.getId(),
                 user.getEmail(),
@@ -180,7 +189,22 @@ public class AuthService {
                 user.getSchoolId(),
                 schoolName,
                 false,
-                user.getPermissions());
+                user.getPermissions(),
+                usernameFrom(user.getEmail(), user.getPhone()),
+                linkedEmployeeId,
+                employeeName,
+                directReports);
+    }
+
+    private static String usernameFrom(String email, String phone) {
+        if (email != null && !email.isBlank()) {
+            int at = email.indexOf('@');
+            return at > 0 ? email.substring(0, at) : email.trim();
+        }
+        if (phone != null && !phone.isBlank()) {
+            return phone.trim();
+        }
+        return "user";
     }
 
     private static String hash(String raw) {

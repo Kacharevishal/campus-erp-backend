@@ -52,6 +52,7 @@ public class TeachingService {
     private final HomeworkSubmissionRepository submissions;
     private final MaterialRepository materials;
     private final AssessmentRepository assessments;
+    private final ExamScheduleRepository examSchedules;
     private final ScoreRepository scores;
     private final CalendarEventRepository events;
     private final OfferingRepository offerings;
@@ -69,6 +70,7 @@ public class TeachingService {
             HomeworkSubmissionRepository submissions,
             MaterialRepository materials,
             AssessmentRepository assessments,
+            ExamScheduleRepository examSchedules,
             ScoreRepository scores,
             CalendarEventRepository events,
             OfferingRepository offerings,
@@ -84,6 +86,7 @@ public class TeachingService {
         this.submissions = submissions;
         this.materials = materials;
         this.assessments = assessments;
+        this.examSchedules = examSchedules;
         this.scores = scores;
         this.events = events;
         this.offerings = offerings;
@@ -252,6 +255,12 @@ public class TeachingService {
         assessment.setName(request.name().trim());
         assessment.setMaxMarks(request.maxMarks());
         assessment.setStatus("DRAFT");
+        if (request.examScheduleId() != null) {
+            ExamSchedule schedule = examSchedules.findById(request.examScheduleId())
+                    .filter(item -> item.getAcademicYear().getId().equals(offering.getAcademicYear().getId()))
+                    .orElseThrow(() -> ApiException.notFound("Exam schedule not found"));
+            assessment.setExamSchedule(schedule);
+        }
         assessments.save(assessment);
         auditService.record(offering.getAcademicYear().getSchool().getId(), access.actor().getId(), "CREATE", "assessment", assessment.getId());
         return new AssessmentResponse(assessment.getId(), assessment.getName(), assessment.getMaxMarks(), assessment.getStatus());
@@ -260,6 +269,7 @@ public class TeachingService {
     @Transactional
     public void enterScores(Long assessmentId, ScoresRequest request) {
         Assessment assessment = requireDraftAssessment(assessmentId);
+        requireOpenWindow(assessment);
         List<Long> enrolled = enrolledIds(assessment.getOffering());
         for (ScoreLine line : request.scores()) {
             if (!enrolled.contains(line.studentId())) {
@@ -279,7 +289,11 @@ public class TeachingService {
 
     @Transactional
     public AssessmentResponse release(Long assessmentId) {
-        if (!access.has("marks.publish") || (!access.hasRole("PRINCIPAL") && !access.hasRole("CLASS_TEACHER"))) {
+        if (assessmentWillBeScheduled(assessmentId)) {
+            if (!access.hasRole("EXAM_COORDINATOR")) {
+                throw ApiException.notFound("Assessment not found");
+            }
+        } else if (!access.has("marks.publish") || (!access.hasRole("PRINCIPAL") && !access.hasRole("CLASS_TEACHER"))) {
             throw ApiException.notFound("Assessment not found");
         }
         School school = access.requireSchool();
@@ -360,6 +374,22 @@ public class TeachingService {
             throw ApiException.notFound("Offering not found");
         }
         return offering;
+    }
+
+    private void requireOpenWindow(Assessment assessment) {
+        ExamSchedule schedule = assessment.getExamSchedule();
+        if (schedule == null) {
+            return;
+        }
+        java.time.OffsetDateTime now = java.time.OffsetDateTime.now();
+        if (schedule.getMarksOpenAt() == null || schedule.getMarksCloseAt() == null
+                || now.isBefore(schedule.getMarksOpenAt()) || now.isAfter(schedule.getMarksCloseAt())) {
+            throw ApiException.badRequest("The mark-entry window is closed");
+        }
+    }
+
+    private boolean assessmentWillBeScheduled(Long assessmentId) {
+        return assessments.findById(assessmentId).map(item -> item.getExamSchedule() != null).orElse(false);
     }
 
     private Assessment requireDraftAssessment(Long id) {

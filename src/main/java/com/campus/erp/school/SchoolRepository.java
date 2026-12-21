@@ -8,5 +8,7 @@ public interface SchoolRepository extends JpaRepository<School, Long> {
 
     boolean existsByCodeIgnoreCase(String code);
 
+    boolean existsByCodeIgnoreCaseAndIdNot(String code, Long id);
+
     List<School> findAllByOrderByNameAsc();
 }

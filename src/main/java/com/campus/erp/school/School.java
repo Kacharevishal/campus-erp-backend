@@ -43,6 +43,21 @@ public class School {
     @Column(name = "refund_approval_limit", nullable = false)
     private BigDecimal refundApprovalLimit;
 
+    @Column(name = "loan_days", nullable = false)
+    private Integer loanDays;
+
+    @Column(name = "fine_per_day", nullable = false)
+    private BigDecimal finePerDay;
+
+    @Column(name = "location_sharing", nullable = false)
+    private boolean locationSharing = true;
+
+    @Column(name = "location_retention_days", nullable = false)
+    private Integer locationRetentionDays = 30;
+
+    @Column(name = "map_tile_url")
+    private String mapTileUrl;
+
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
 
@@ -56,6 +71,15 @@ public class School {
         updatedAt = now;
         if (refundApprovalLimit == null) {
             refundApprovalLimit = BigDecimal.ZERO;
+        }
+        if (loanDays == null) {
+            loanDays = 14;
+        }
+        if (finePerDay == null) {
+            finePerDay = BigDecimal.ONE;
+        }
+        if (locationRetentionDays == null) {
+            locationRetentionDays = 30;
         }
     }
 
@@ -114,5 +138,45 @@ public class School {
 
     public void setRefundApprovalLimit(BigDecimal refundApprovalLimit) {
         this.refundApprovalLimit = refundApprovalLimit;
+    }
+
+    public Integer getLoanDays() {
+        return loanDays;
+    }
+
+    public void setLoanDays(Integer loanDays) {
+        this.loanDays = loanDays;
+    }
+
+    public BigDecimal getFinePerDay() {
+        return finePerDay;
+    }
+
+    public void setFinePerDay(BigDecimal finePerDay) {
+        this.finePerDay = finePerDay;
+    }
+
+    public boolean isLocationSharing() {
+        return locationSharing;
+    }
+
+    public void setLocationSharing(boolean locationSharing) {
+        this.locationSharing = locationSharing;
+    }
+
+    public Integer getLocationRetentionDays() {
+        return locationRetentionDays;
+    }
+
+    public void setLocationRetentionDays(Integer locationRetentionDays) {
+        this.locationRetentionDays = locationRetentionDays;
+    }
+
+    public String getMapTileUrl() {
+        return mapTileUrl;
+    }
+
+    public void setMapTileUrl(String mapTileUrl) {
+        this.mapTileUrl = mapTileUrl;
     }
 }

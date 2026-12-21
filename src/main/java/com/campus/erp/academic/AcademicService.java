@@ -85,7 +85,26 @@ public class AcademicService {
         year.setEndDate(request.endDate());
         year.setStatus(AcademicYear.Status.PLANNED);
         years.save(year);
-        audit(school, "academic_year", year.getId());
+        audit(school, "CREATE", "academic_year", year.getId());
+        return yearResponse(year);
+    }
+
+    @Transactional
+    public YearResponse updateYear(Long id, CreateYearRequest request) {
+        School school = requireSchool();
+        AcademicYear year = requireYear(id, school.getId());
+        if (!request.startDate().isBefore(request.endDate())) {
+            throw ApiException.badRequest("The year must end after it starts");
+        }
+        String name = request.name().trim();
+        if (!name.equalsIgnoreCase(year.getName()) && years.existsBySchoolIdAndNameIgnoreCase(school.getId(), name)) {
+            throw ApiException.badRequest("Academic year name is already used");
+        }
+        year.setName(name);
+        year.setStartDate(request.startDate());
+        year.setEndDate(request.endDate());
+        years.save(year);
+        audit(school, "UPDATE", "academic_year", year.getId());
         return yearResponse(year);
     }
 
@@ -108,7 +127,7 @@ public class AcademicService {
         }
         year.setStatus(AcademicYear.Status.ACTIVE);
         years.save(year);
-        audit(school, "academic_year", year.getId());
+        audit(school, "UPDATE", "academic_year", year.getId());
         return yearResponse(year);
     }
 
@@ -129,7 +148,22 @@ public class AcademicService {
         schoolClass.setName(request.name().trim());
         schoolClass.setSequence(request.sequence());
         classes.save(schoolClass);
-        audit(school, "class", schoolClass.getId());
+        audit(school, "CREATE", "class", schoolClass.getId());
+        return new ClassResponse(schoolClass.getId(), schoolClass.getName(), schoolClass.getSequence());
+    }
+
+    @Transactional
+    public ClassResponse updateClass(Long id, CreateClassRequest request) {
+        School school = requireSchool();
+        SchoolClass schoolClass = requireClass(id, school.getId());
+        String name = request.name().trim();
+        if (!name.equalsIgnoreCase(schoolClass.getName()) && classes.existsBySchoolIdAndNameIgnoreCase(school.getId(), name)) {
+            throw ApiException.badRequest("Class name is already used");
+        }
+        schoolClass.setName(name);
+        schoolClass.setSequence(request.sequence());
+        classes.save(schoolClass);
+        audit(school, "UPDATE", "class", schoolClass.getId());
         return new ClassResponse(schoolClass.getId(), schoolClass.getName(), schoolClass.getSequence());
     }
 
@@ -155,7 +189,36 @@ public class AcademicService {
             section.setClassTeacher(requireEmployee(request.classTeacherEmployeeId(), school.getId()));
         }
         sections.save(section);
-        audit(school, "section", section.getId());
+        audit(school, "CREATE", "section", section.getId());
+        return sectionResponse(section);
+    }
+
+    @Transactional
+    public SectionResponse updateSection(Long id, CreateSectionRequest request) {
+        School school = requireSchool();
+        Section section = requireSection(id, school.getId());
+        SchoolClass schoolClass = requireClass(request.classId(), school.getId());
+        String name = request.name().trim();
+        if ((!schoolClass.getId().equals(section.getSchoolClass().getId()) || !name.equalsIgnoreCase(section.getName()))
+                && sections.existsBySchoolClassIdAndNameIgnoreCase(schoolClass.getId(), name)) {
+            throw ApiException.badRequest("Section name is already used");
+        }
+        section.setSchoolClass(schoolClass);
+        section.setName(name);
+        section.setClassTeacher(request.classTeacherEmployeeId() == null
+                ? null
+                : requireEmployee(request.classTeacherEmployeeId(), school.getId()));
+        sections.save(section);
+        audit(school, "UPDATE", "section", section.getId());
+        return sectionResponse(section);
+    }
+
+    @Transactional
+    public SectionResponse assignClassTeacher(Long sectionId, Long employeeId) {
+        School school = requireSchool();
+        Section section = requireSection(sectionId, school.getId());
+        section.setClassTeacher(requireEmployee(employeeId, school.getId()));
+        audit(school, "UPDATE", "section", section.getId());
         return sectionResponse(section);
     }
 
@@ -174,7 +237,21 @@ public class AcademicService {
         subject.setSchool(school);
         subject.setName(request.name().trim());
         subjects.save(subject);
-        audit(school, "subject", subject.getId());
+        audit(school, "CREATE", "subject", subject.getId());
+        return new SubjectResponse(subject.getId(), subject.getName());
+    }
+
+    @Transactional
+    public SubjectResponse updateSubject(Long id, CreateSubjectRequest request) {
+        School school = requireSchool();
+        Subject subject = requireSubject(id, school.getId());
+        String name = request.name().trim();
+        if (!name.equalsIgnoreCase(subject.getName()) && subjects.existsBySchoolIdAndNameIgnoreCase(school.getId(), name)) {
+            throw ApiException.badRequest("Subject name is already used");
+        }
+        subject.setName(name);
+        subjects.save(subject);
+        audit(school, "UPDATE", "subject", subject.getId());
         return new SubjectResponse(subject.getId(), subject.getName());
     }
 
@@ -202,7 +279,30 @@ public class AcademicService {
         offering.setSection(section);
         offering.setTeacher(teacher);
         offerings.save(offering);
-        audit(school, "offering", offering.getId());
+        audit(school, "CREATE", "offering", offering.getId());
+        return offeringResponse(offering);
+    }
+
+    @Transactional
+    public OfferingResponse updateOffering(Long id, CreateOfferingRequest request) {
+        School school = requireSchool();
+        Offering offering = requireOffering(id, school.getId());
+        AcademicYear year = requireYear(request.academicYearId(), school.getId());
+        Subject subject = requireSubject(request.subjectId(), school.getId());
+        Section section = requireSection(request.sectionId(), school.getId());
+        Employee teacher = requireEmployee(request.teacherEmployeeId(), school.getId());
+        boolean sameKey = year.getId().equals(offering.getAcademicYear().getId())
+                && subject.getId().equals(offering.getSubject().getId())
+                && section.getId().equals(offering.getSection().getId());
+        if (!sameKey && offerings.existsByAcademicYearIdAndSubjectIdAndSectionId(year.getId(), subject.getId(), section.getId())) {
+            throw ApiException.badRequest("That subject is already offered to this section");
+        }
+        offering.setAcademicYear(year);
+        offering.setSubject(subject);
+        offering.setSection(section);
+        offering.setTeacher(teacher);
+        offerings.save(offering);
+        audit(school, "UPDATE", "offering", offering.getId());
         return offeringResponse(offering);
     }
 
@@ -224,15 +324,32 @@ public class AcademicService {
         slot.setStartTime(request.startTime());
         slot.setEndTime(request.endTime());
         slots.save(slot);
-        audit(school, "timetable_slot", slot.getId());
-        return new SlotResponse(slot.getId(), offering.getId(), slot.getWeekday(), slot.getStartTime(), slot.getEndTime());
+        audit(school, "CREATE", "timetable_slot", slot.getId());
+        return slotResponse(slot);
+    }
+
+    @Transactional
+    public SlotResponse updateSlot(Long id, CreateSlotRequest request) {
+        School school = requireSchool();
+        if (!request.startTime().isBefore(request.endTime())) {
+            throw ApiException.badRequest("The period must end after it starts");
+        }
+        TimetableSlot slot = slots.findById(id)
+                .filter(item -> item.getOffering().getAcademicYear().getSchool().getId().equals(school.getId()))
+                .orElseThrow(() -> ApiException.notFound("Timetable period not found"));
+        Offering offering = requireOffering(request.offeringId(), school.getId());
+        slot.setOffering(offering);
+        slot.setWeekday(request.weekday().shortValue());
+        slot.setStartTime(request.startTime());
+        slot.setEndTime(request.endTime());
+        slots.save(slot);
+        audit(school, "UPDATE", "timetable_slot", slot.getId());
+        return slotResponse(slot);
     }
 
     @Transactional(readOnly = true)
     public List<SlotResponse> listSlots() {
-        return slots.findForSchool(requireSchool().getId()).stream()
-                .map(slot -> new SlotResponse(slot.getId(), slot.getOffering().getId(), slot.getWeekday(), slot.getStartTime(), slot.getEndTime()))
-                .toList();
+        return slots.findForSchool(requireSchool().getId()).stream().map(this::slotResponse).toList();
     }
 
     @Transactional(readOnly = true)
@@ -285,8 +402,8 @@ public class AcademicService {
                 .orElseThrow(() -> ApiException.notFound("Employee not found"));
     }
 
-    private void audit(School school, String type, Long id) {
-        auditService.record(school.getId(), currentUser.require().getId(), "CREATE", type, id);
+    private void audit(School school, String action, String type, Long id) {
+        auditService.record(school.getId(), currentUser.require().getId(), action, type, id);
     }
 
     private YearResponse yearResponse(AcademicYear year) {
@@ -295,17 +412,38 @@ public class AcademicService {
 
     private SectionResponse sectionResponse(Section section) {
         Long teacherId = section.getClassTeacher() == null ? null : section.getClassTeacher().getId();
-        return new SectionResponse(section.getId(), section.getSchoolClass().getId(), section.getSchoolClass().getName(), section.getName(), teacherId);
+        String teacherName = section.getClassTeacher() == null ? null : section.getClassTeacher().getName();
+        return new SectionResponse(
+                section.getId(),
+                section.getSchoolClass().getId(),
+                section.getSchoolClass().getName(),
+                section.getName(),
+                teacherId,
+                teacherName);
     }
 
     private OfferingResponse offeringResponse(Offering offering) {
+        String sectionName = offering.getSection().getSchoolClass().getName() + " " + offering.getSection().getName();
         return new OfferingResponse(
                 offering.getId(),
                 offering.getAcademicYear().getId(),
+                offering.getAcademicYear().getName(),
                 offering.getSubject().getId(),
                 offering.getSubject().getName(),
                 offering.getSection().getId(),
-                offering.getTeacher().getId());
+                sectionName,
+                offering.getTeacher().getId(),
+                offering.getTeacher().getName());
+    }
+
+    private SlotResponse slotResponse(TimetableSlot slot) {
+        Offering offering = slot.getOffering();
+        String label = offering.getSubject().getName()
+                + " · "
+                + offering.getSection().getSchoolClass().getName()
+                + " "
+                + offering.getSection().getName();
+        return new SlotResponse(slot.getId(), offering.getId(), label, slot.getWeekday(), slot.getStartTime(), slot.getEndTime());
     }
 
     private static Pageable pageOf(int page, int size) {

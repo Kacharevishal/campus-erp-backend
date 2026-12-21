@@ -3,6 +3,7 @@ package com.campus.erp.people;
 import com.campus.erp.people.EmployeeDtos.CreateEmployeeRequest;
 import com.campus.erp.people.EmployeeDtos.EmployeeResponse;
 import com.campus.erp.people.EmployeeDtos.ManagerRequest;
+import com.campus.erp.people.EmployeeDtos.UpdateEmployeeRequest;
 import com.campus.erp.people.EmployeeService.PageResponse;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -11,7 +12,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -42,6 +42,12 @@ public class EmployeeController {
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
         return employeeService.list(page, size);
+    }
+
+    @PutMapping("/api/v1/employees/{id}")
+    @PreAuthorize("hasAuthority('employees.write')")
+    public EmployeeResponse update(@PathVariable Long id, @Valid @RequestBody UpdateEmployeeRequest request) {
+        return employeeService.update(id, request);
     }
 
     @PutMapping("/api/v1/employees/{id}/manager")

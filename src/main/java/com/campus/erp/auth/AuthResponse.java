@@ -19,7 +19,11 @@ public record AuthResponse(
             Long schoolId,
             String schoolName,
             boolean mustChangePassword,
-            List<String> permissions
+            List<String> permissions,
+            String username,
+            Long linkedEmployeeId,
+            String employeeName,
+            long directReports
     ) {
     }
 }

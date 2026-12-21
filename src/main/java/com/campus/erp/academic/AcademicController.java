@@ -1,5 +1,6 @@
 package com.campus.erp.academic;
 
+import com.campus.erp.academic.AcademicDtos.AssignTeacherRequest;
 import com.campus.erp.academic.AcademicDtos.ClassResponse;
 import com.campus.erp.academic.AcademicDtos.CreateClassRequest;
 import com.campus.erp.academic.AcademicDtos.CreateOfferingRequest;
@@ -20,6 +21,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -41,6 +43,12 @@ public class AcademicController {
         return academicService.createYear(request);
     }
 
+    @PutMapping("/academic-years/{id}")
+    @PreAuthorize("hasAuthority('classes.write')")
+    public YearResponse updateYear(@PathVariable Long id, @Valid @RequestBody CreateYearRequest request) {
+        return academicService.updateYear(id, request);
+    }
+
     @PostMapping("/academic-years/{id}/activate")
     @PreAuthorize("hasAuthority('classes.write')")
     public YearResponse activateYear(@PathVariable Long id) {
@@ -48,7 +56,7 @@ public class AcademicController {
     }
 
     @GetMapping("/academic-years")
-    @PreAuthorize("hasAuthority('classes.write')")
+    @PreAuthorize("hasAnyAuthority('classes.write','admissions.write','admissions.read','admissions.enroll')")
     public PageResponse<YearResponse> listYears(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "20") int size) {
         return academicService.listYears(page, size);
     }
@@ -57,6 +65,12 @@ public class AcademicController {
     @PreAuthorize("hasAuthority('classes.write')")
     public ClassResponse createClass(@Valid @RequestBody CreateClassRequest request) {
         return academicService.createClass(request);
+    }
+
+    @PutMapping("/classes/{id}")
+    @PreAuthorize("hasAuthority('classes.write')")
+    public ClassResponse updateClass(@PathVariable Long id, @Valid @RequestBody CreateClassRequest request) {
+        return academicService.updateClass(id, request);
     }
 
     @GetMapping("/classes")
@@ -77,8 +91,20 @@ public class AcademicController {
         return academicService.createSection(request);
     }
 
-    @GetMapping("/sections")
+    @PutMapping("/sections/{id}")
     @PreAuthorize("hasAuthority('classes.write')")
+    public SectionResponse updateSection(@PathVariable Long id, @Valid @RequestBody CreateSectionRequest request) {
+        return academicService.updateSection(id, request);
+    }
+
+    @PutMapping("/sections/{id}/class-teacher")
+    @PreAuthorize("hasAuthority('classes.write')")
+    public SectionResponse assignClassTeacher(@PathVariable Long id, @Valid @RequestBody AssignTeacherRequest request) {
+        return academicService.assignClassTeacher(id, request.employeeId());
+    }
+
+    @GetMapping("/sections")
+    @PreAuthorize("hasAnyAuthority('classes.write','admissions.write','admissions.read','admissions.enroll')")
     public List<SectionResponse> listSections() {
         return academicService.listSections();
     }
@@ -87,6 +113,12 @@ public class AcademicController {
     @PreAuthorize("hasAuthority('classes.write')")
     public SubjectResponse createSubject(@Valid @RequestBody CreateSubjectRequest request) {
         return academicService.createSubject(request);
+    }
+
+    @PutMapping("/subjects/{id}")
+    @PreAuthorize("hasAuthority('classes.write')")
+    public SubjectResponse updateSubject(@PathVariable Long id, @Valid @RequestBody CreateSubjectRequest request) {
+        return academicService.updateSubject(id, request);
     }
 
     @GetMapping("/subjects")
@@ -101,6 +133,12 @@ public class AcademicController {
         return academicService.createOffering(request);
     }
 
+    @PutMapping("/offerings/{id}")
+    @PreAuthorize("hasAuthority('classes.write')")
+    public OfferingResponse updateOffering(@PathVariable Long id, @Valid @RequestBody CreateOfferingRequest request) {
+        return academicService.updateOffering(id, request);
+    }
+
     @GetMapping("/offerings")
     @PreAuthorize("hasAuthority('classes.write')")
     public List<OfferingResponse> listOfferings() {
@@ -111,6 +149,12 @@ public class AcademicController {
     @PreAuthorize("hasAuthority('timetable.write')")
     public SlotResponse createSlot(@Valid @RequestBody CreateSlotRequest request) {
         return academicService.createSlot(request);
+    }
+
+    @PutMapping("/timetable-slots/{id}")
+    @PreAuthorize("hasAuthority('timetable.write')")
+    public SlotResponse updateSlot(@PathVariable Long id, @Valid @RequestBody CreateSlotRequest request) {
+        return academicService.updateSlot(id, request);
     }
 
     @GetMapping("/timetable-slots")

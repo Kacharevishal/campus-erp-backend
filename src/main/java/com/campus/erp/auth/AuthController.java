@@ -37,14 +37,14 @@ public class AuthController {
     }
 
     @PostMapping("/password-reset/request")
-    public ResponseEntity<Void> requestReset(@RequestBody java.util.Map<String, String> body) {
-        authService.requestPasswordReset(body.get("email"));
+    public ResponseEntity<Void> requestReset(@Valid @RequestBody PasswordResetRequest request) {
+        authService.requestPasswordReset(request.email());
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/password-reset/confirm")
-    public ResponseEntity<Void> confirmReset(@RequestBody java.util.Map<String, String> body) {
-        authService.confirmPasswordReset(body.get("email"), body.get("code"), body.get("newPassword"));
+    public ResponseEntity<Void> confirmReset(@Valid @RequestBody PasswordResetConfirmRequest request) {
+        authService.confirmPasswordReset(request.email(), request.code(), request.newPassword());
         return ResponseEntity.noContent().build();
     }
 

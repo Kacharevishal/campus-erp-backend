@@ -61,6 +61,23 @@ public class SchoolService {
         return schools.findById(id).map(this::toResponse).orElseThrow(() -> ApiException.notFound("School not found"));
     }
 
+    @Transactional
+    public SchoolResponse update(Long id, UpdateSchoolRequest request) {
+        AppUserDetails actor = currentUser.require();
+        School school = schools.findById(id).orElseThrow(() -> ApiException.notFound("School not found"));
+        String code = request.code().trim().toUpperCase();
+        if (schools.existsByCodeIgnoreCaseAndIdNot(code, id)) {
+            throw ApiException.badRequest("School code is already used");
+        }
+        school.setName(request.name().trim());
+        school.setCode(code);
+        school.setLevel(request.level());
+        school.setStatus(request.status());
+        schools.save(school);
+        auditService.record(school.getId(), actor.getId(), "UPDATE", "school", school.getId());
+        return toResponse(school);
+    }
+
     private SchoolResponse toResponse(School school) {
         return new SchoolResponse(
                 school.getId(),

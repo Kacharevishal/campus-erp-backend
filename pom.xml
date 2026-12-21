@@ -102,6 +102,20 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
+            <!--
+              Prefer: run.cmd (java -jar).
+              Fallback when spring-boot:run hits CreateProcess Access Denied (Reason AV):
+              ./mvnw.cmd -DskipTests compile exec:java
+              exec:java runs in Maven's JVM and does not spawn a second java.exe.
+            -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.0</version>
+                <configuration>
+                    <mainClass>com.campus.erp.CampusErpApplication</mainClass>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 </project>

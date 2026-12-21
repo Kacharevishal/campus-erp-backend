@@ -30,4 +30,14 @@ public final class CommsDtos {
 
     public record MessageResponse(Long id, Long studentId, String folder, String subject, String body, String senderName, OffsetDateTime sentAt) {
     }
+
+    public record NotificationResponse(
+            Long id,
+            Long noticeId,
+            String title,
+            String body,
+            String status,
+            OffsetDateTime createdAt
+    ) {
+    }
 }
